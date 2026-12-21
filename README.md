@@ -7,7 +7,7 @@ After it, a job runs rfctl's commands on the repository's `.config/rfctl.toml`:
 ```yaml
 jobs:
   dns:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: abx-ltd/action.setup-rfctl@v1
@@ -87,10 +87,10 @@ job: no git or ssh config, no file in the runner's home.
 - `gh`, `tar` and `sha256sum` (or `shasum`) on the runner. GitHub-hosted runners have them.
 - A runner rfctl has a build for: Linux `x86_64` or `aarch64`, macOS `aarch64`. There is
   none for an Intel macOS runner or for Windows.
-- A Linux build needs the glibc of the machine that built it, or newer. rfctl's release
-  builds `aarch64-linux` on Ubuntu 24.04 (`ubuntu-24.04-arm` runs it) and `x86_64-linux` on
-  Ubuntu 26.04: an `ubuntu-24.04` (`ubuntu-latest`) runner cannot run that one, and the
-  step fails at `rfci --version`.
+- A Linux build needs glibc 2.39 or newer: Ubuntu 24.04 and later, so `ubuntu-latest`,
+  `ubuntu-24.04` and `ubuntu-24.04-arm` run it. rfctl's release builds both `x86_64-linux` and
+  `aarch64-linux` on Ubuntu 24.04, and fails a build that needs a newer glibc. On an older
+  runner the step fails at `rfci --version`.
 
 ## Versions
 
