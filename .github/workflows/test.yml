@@ -1,5 +1,11 @@
 name: Test
 
+# On the organization's self-hosted runners, for trusted runs only: a push to main, a run by
+# hand, or a pull request from a branch of this repository. A pull request from a fork runs
+# no job, so no code from outside the organization runs on its machines. (This repository is
+# public: its runner group must allow public repositories.) Linux arm64 runs on GitHub's
+# ubuntu-24.04-arm: the organization has no such runner.
+#
 # shellcheck, and the refusals that need no rfctl release and no token. The install itself
 # runs by hand (Actions -> Test -> Run workflow), on each kind of runner, with a version of
 # rfctl that has rfci (1.0.0 or later) and the secret RFCTL_TOKEN: a token that reads the
@@ -21,14 +27,27 @@ permissions:
 
 jobs:
   shellcheck:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - run: shellcheck setup.sh
+      # The runner's shellcheck, else a release of it in the job's temp folder.
+      - name: shellcheck setup.sh
+        run: |
+          set -euo pipefail
+          if ! command -v shellcheck >/dev/null; then
+            version=v0.10.0
+            curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/$version/shellcheck-$version.linux.x86_64.tar.xz" |
+              tar -xJ -C "$RUNNER_TEMP"
+            PATH="$RUNNER_TEMP/shellcheck-$version:$PATH"
+          fi
+          shellcheck --version | sed -n 2p
+          shellcheck setup.sh
 
   refusals:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
@@ -53,7 +72,7 @@ jobs:
         with:
           token: not-used
           require-checksum: auto
-      - name: Each was refused, and nothing is on PATH
+      - name: Each was refused, and nothing was installed
         env:
           OLD: ${{ steps.old.outcome }}
           TOOL: ${{ steps.tool.outcome }}
@@ -63,17 +82,23 @@ jobs:
           test "$OLD" = failure
           test "$TOOL" = failure
           test "$CHECKSUM" = failure
-          if command -v rfci || command -v rfctl; then
-            echo "a refused setup installed a binary"
-            exit 1
-          fi
+          # The action's own folder: a self-hosted machine may have an rfctl of its own.
+          for tool in rfci rfctl; do
+            if [ -e "$RUNNER_TEMP/setup-rfctl/bin/$tool" ]; then
+              echo "a refused setup installed $tool"
+              exit 1
+            fi
+          done
 
   install:
     if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        runner:
+          - [self-hosted, Linux, X64]
+          - ubuntu-24.04-arm
+          - [self-hosted, macOS, ARM64]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
