@@ -1,0 +1,51 @@
+name: Set up rfci
+description: >
+  Installs rfci, rfctl for CI jobs (and rfctl, with `tools`), from a release of rfctl, so a
+  job can run `rfci …` on the repository's .config/rfctl.toml.
+author: abx-ltd
+
+branding:
+  icon: terminal
+  color: blue
+
+inputs:
+  token:
+    description: >
+      A token that can read the releases of `repository` (rfctl's repository is private): a
+      fine-grained token, or a GitHub App installation token, with Contents: read on it.
+    required: true
+  version:
+    description: The rfctl release to install from, such as 1.0.0, or `latest`. rfci is in releases from 1.0.0 on.
+    default: latest
+  tools:
+    description: >
+      The binaries of the release's tarball to install, separated by spaces or commas: `rfci`,
+      `rfctl`, or both.
+    default: rfci
+  repository:
+    description: The GitHub repository whose releases hold the rfctl tarballs.
+    default: abx-ltd/rust.rfctl-command
+  require-checksum:
+    description: >
+      `true` installs a tarball only when the release has its `.sha256` and the tarball
+      matches it. `false` installs one whose release has no `.sha256`, with a warning. A
+      tarball that does not match its `.sha256` is never installed.
+    default: "true"
+
+outputs:
+  version:
+    description: The rfctl version that was installed.
+    value: ${{ steps.setup.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: bash
+      env:
+        SETUP_RFCTL_TOKEN: ${{ inputs.token }}
+        SETUP_RFCTL_VERSION: ${{ inputs.version }}
+        SETUP_RFCTL_TOOLS: ${{ inputs.tools }}
+        SETUP_RFCTL_REPOSITORY: ${{ inputs.repository }}
+        SETUP_RFCTL_REQUIRE_CHECKSUM: ${{ inputs.require-checksum }}
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"
