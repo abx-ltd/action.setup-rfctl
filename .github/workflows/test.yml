@@ -9,7 +9,7 @@ name: Test
 # shellcheck, and the refusals that need no rfctl release and no token. The install itself
 # runs by hand (Actions -> Test -> Run workflow), on each kind of runner, with a version of
 # rfctl that has rfci (1.0.0 or later) and the secret RFCTL_TOKEN: a token that reads the
-# releases of abx-ltd/rust.rfctl-command.
+# releases of riverbase-io/rust.rfctl-command.
 
 on:
   pull_request:

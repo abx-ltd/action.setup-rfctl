@@ -2,7 +2,7 @@ name: Set up rfci
 description: >
   Installs rfci, rfctl for CI jobs (and rfctl, with `tools`), from a release of rfctl, so a
   job can run `rfci …` on the repository's .config/rfctl.toml.
-author: abx-ltd
+author: riverbase-io
 
 branding:
   icon: terminal
@@ -24,7 +24,7 @@ inputs:
     default: rfci
   repository:
     description: The GitHub repository whose releases hold the rfctl tarballs.
-    default: abx-ltd/rust.rfctl-command
+    default: riverbase-io/rust.rfctl-command
   require-checksum:
     description: >
       `true` installs a tarball only when the release has its `.sha256` and the tarball

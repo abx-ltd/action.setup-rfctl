@@ -1,7 +1,7 @@
 # Set up rfci
 
 A GitHub Action that installs **rfci**, rfctl for CI jobs, from a release of
-[rfctl](https://github.com/abx-ltd/rust.rfctl-command) (the RFX infrastructure operator tool).
+[rfctl](https://github.com/riverbase-io/rust.rfctl-command) (the RFX infrastructure operator tool).
 After it, a job runs rfctl's commands on the repository's `.config/rfctl.toml`:
 
 ```yaml
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: abx-ltd/action.setup-rfctl@v1
+      - uses: riverbase-io/action.setup-rfctl@v1
         with:
           token: ${{ secrets.RFCTL_TOKEN }}
 
@@ -47,7 +47,7 @@ rfctl's reference page for rfci is `docs/reference/022.rfci.md` in its repositor
 | `token` | required | A token that can read the releases of `repository`. |
 | `version` | `latest` | The rfctl release to install from, such as `1.0.0`, or `latest`. A version before 1.0.0, which has no rfci, is refused. |
 | `tools` | `rfci` | The binaries to install, separated by spaces or commas: `rfci`, `rfctl`, or `rfci rfctl`. |
-| `repository` | `abx-ltd/rust.rfctl-command` | The GitHub repository whose releases hold the tarballs. |
+| `repository` | `riverbase-io/rust.rfctl-command` | The GitHub repository whose releases hold the tarballs. |
 | `require-checksum` | `true` | `true` installs a tarball only when the release has its `<tarball>.sha256` and the tarball matches it. `false` installs one whose release has no `.sha256`, with a warning. A tarball that does not match its `.sha256` is never installed. |
 
 ## Output
@@ -61,7 +61,7 @@ rfctl's reference page for rfci is `docs/reference/022.rfci.md` in its repositor
 rfctl's repository is private, and the job's own `GITHUB_TOKEN` reads only the repository
 the workflow runs in. Pass a token that can read rfctl's releases: a fine-grained personal
 access token, or a GitHub App installation token, with **Contents: read** on
-`abx-ltd/rust.rfctl-command`. Store it as a secret (`RFCTL_TOKEN` above). The action uses it
+`riverbase-io/rust.rfctl-command`. Store it as a secret (`RFCTL_TOKEN` above). The action uses it
 for the download only, and does not export it to later steps.
 
 The secrets the job's verbs need (a Cloudflare token, a registry token) are rfctl's
